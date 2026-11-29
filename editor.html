@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalender-Werkstatt</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c0d34">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.ed{max-width:720px}
+.bar{position:sticky;top:0;z-index:5;margin-inline:calc(-1 * max(16px, env(safe-area-inset-left,0px)));padding:10px max(16px, env(safe-area-inset-left,0px));
+  padding-top:calc(10px + env(safe-area-inset-top,0px));margin-top:calc(-20px - env(safe-area-inset-top,0px));
+  background:rgba(28,13,52,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(201,167,255,.2)}
+.bar .grow{flex:1;min-width:0;font-size:14px;color:var(--muted)}
+.bar .grow b{color:var(--apricot)}
+.days{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);
+  border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.row:hover{background:rgba(255,255,255,.09)}
+.row:focus-visible{outline:3px solid var(--apricot)}
+.row .num{font-family:var(--display);font-weight:800;font-size:28px;color:var(--orange);line-height:1}
+.row .sum{min-width:0;display:flex;flex-direction:column}
+.row .sum strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sum span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.empty .sum strong{color:var(--muted);font-weight:400}
+.row.dirty{box-shadow:inset 3px 0 0 var(--apricot)}
+.chip{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--plum-2);color:var(--lila-soft);white-space:nowrap}
+.panel{display:flex;flex-direction:column;gap:14px}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types button{font:inherit;font-size:14px;color:var(--snow);background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:999px;padding:7px 13px;cursor:pointer}
+.types button[aria-pressed="true"]{border-color:var(--orange);background:rgba(255,138,61,.18)}
+label.l{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+textarea.field{min-height:96px;resize:vertical;font-size:16px}
+input.field{font-size:16px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;color:var(--muted);margin:0}
+.preview{border-top:1px dashed rgba(201,167,255,.35);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.preview h4{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lila-soft)}
+.rec{display:flex;align-items:center;gap:10px}
+.recdot{width:12px;height:12px;border-radius:50%;background:#ff4d6d;animation:pulse 1s infinite}
+.editor-sheet{position:fixed;inset:0;z-index:20;background:var(--night);overflow:auto;-webkit-overflow-scrolling:touch}
+.editor-sheet .wrap{max-width:720px}
+.progress{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--orange);width:0;transition:width .2s}
+.box{border-radius:16px;background:rgba(255,255,255,.05);padding:16px;display:flex;flex-direction:column;gap:12px}
+.box h2{margin:0;font-family:var(--display);font-size:22px}
+a{color:var(--apricot)}
+</style>
+</head>
+<body>
+<div class="wrap ed" id="setup" hidden>
+  <header>
+    <span class="eyebrow">Nur für Robin</span>
+    <h1>Kalender-<br><em>Werkstatt</em></h1>
+    <p class="sub">Hier befüllst du Maries Türchen. Einmal verbinden, dann merkt sich dieses Gerät alles.</p>
+  </header>
+  <form class="box" id="setupForm" autocomplete="off">
+    <label class="l">GitHub-Benutzername<input class="field" id="sOwner" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label class="l">Repository<input class="field" id="sRepo" value="adventskalender" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label class="l">GitHub-Token<input class="field" id="sToken" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label class="l">Zauberwort (Maries Passwort)<input class="field" id="sPw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label class="l" id="sHintWrap" hidden>Tipp, den Marie beim Passwort sieht (optional)<input class="field" id="sHint" placeholder="z. B. Wie heißt unser Kater?"></label>
+    <p class="err" id="setupErr" hidden></p>
+    <button class="btn" type="submit" id="setupBtn">Verbinden</button>
+    <p class="small">Groß- und Kleinschreibung beim Zauberwort ist egal. Token und Zauberwort bleiben nur auf diesem Gerät.</p>
+  </form>
+</div>
+
+<div class="wrap ed" id="main" hidden>
+  <div class="bar">
+    <div class="grow" id="status">Lade …</div>
+    <a class="btn ghost" id="previewLink" href="index.html?heute=2026-12-24" target="_blank" rel="noopener">Als Marie ansehen</a>
+    <button class="btn" type="button" id="publishBtn" disabled>Veröffentlichen</button>
+  </div>
+  <div class="progress" id="prog" hidden><i></i></div>
+  <header>
+    <span class="eyebrow">Kalender-Werkstatt</span>
+    <h1>24 Türchen<br><em>für Marie</em></h1>
+    <p class="sub" id="lockNote"></p>
+  </header>
+  <div class="days" id="days"></div>
+  <div class="box">
+    <h2>Einstellungen</h2>
+    <label class="l">Tipp beim Zauberwort<input class="field" id="hintEdit" placeholder="leer lassen für keinen Tipp"></label>
+    <div class="row2"><button class="btn ghost" type="button" id="saveHint">Tipp speichern</button>
+      <button class="btn ghost" type="button" id="logout">Von diesem Gerät abmelden</button></div>
+    <p class="small" id="sizeInfo"></p>
+  </div>
+</div>
+
+<div class="editor-sheet" id="dayEd" hidden>
+  <div class="wrap">
+    <div class="sheet-head">
+      <div><div class="sheet-type">Türchen bearbeiten</div><div class="sheet-day" id="edDay"></div></div>
+      <button class="close" type="button" id="edClose">Fertig</button>
+    </div>
+    <div class="panel" id="edPanel"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="crypto.js"></script>
+<script src="render.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

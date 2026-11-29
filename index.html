@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maries Adventskalender</title>
+<meta name="theme-color" content="#1c0d34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Advent">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="wrap" id="gate" hidden>
+  <div class="gate">
+    <span class="eyebrow">Psst, nur für dich</span>
+    <h1>Hallo<br><em>Schwesbert!</em></h1>
+    <p class="sub">Bevor's losgeht: Wie lautet das Zauberwort?</p>
+    <form id="gateForm" autocomplete="off">
+      <input class="field" id="pw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Zauberwort" placeholder="Zauberwort">
+      <p class="hint" id="hint" hidden></p>
+      <p class="err" id="pwErr" hidden></p>
+      <button class="btn" type="submit" id="pwBtn">Rein da</button>
+    </form>
+  </div>
+</div>
+
+<div class="wrap" id="main" hidden>
+  <header>
+    <span class="eyebrow">Dezember 2026 · nur für dich</span>
+    <h1>Maries<br><em>24 Türchen</em></h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--orange);box-shadow:0 0 8px var(--orange)"></i>heute dran</span>
+    <span><i class="dot" style="background:var(--lila)"></i>darfst du schon</span>
+    <span><i class="dot" style="background:#6b5a86"></i>Finger weg</span>
+  </div>
+  <p class="sync" id="sync"></p>
+</div>
+
+<div class="wrap" id="install" hidden>
+  <div class="gate">
+    <span class="eyebrow">Kurz vorher</span>
+    <h1>Einmal auf den<br><em>Home-Bildschirm</em></h1>
+    <p class="sub">Damit dein Kalender auch ohne Netz funktioniert: Tippe unten in Safari auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“. Danach öffnest du ihn über das neue Symbol.</p>
+    <button class="btn ghost" type="button" id="skipInstall">Erst mal hier weiter</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetDay">
+  <div class="sheet-head">
+    <div><div class="sheet-type" id="sheetType"></div><div class="sheet-day" id="sheetDay"></div></div>
+    <button class="close" id="closeBtn" type="button">Zuklappen</button>
+  </div>
+  <div id="sheetBody"></div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="crypto.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
