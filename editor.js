@@ -24,7 +24,7 @@ const rid = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => b.toS
 // ---------- GitHub ----------
 function api(path, opts = {}) {
   const base = cfg.api || "https://api.github.com";
-  return fetch(`${base}/repos/${cfg.owner}/${cfg.repo}/${path}`, {
+  return fetch(`${base}/repos/${cfg.owner}/${cfg.repo}${path ? "/" + path : ""}`, {
     ...opts,
     headers: { Authorization: `Bearer ${cfg.token}`, Accept: opts.raw ? "application/vnd.github.raw" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) }
   });
@@ -141,7 +141,8 @@ $("setupForm").addEventListener("submit", async e => {
     store.set(cfg);
     $("setup").hidden = true; showMain();
   } catch (x) {
-    err.hidden = false; err.textContent = x.message;
+    err.hidden = false;
+    err.textContent = x instanceof TypeError ? "Keine Verbindung zu GitHub. Internet prüfen und nochmal versuchen." : x.message;
   }
   btn.disabled = false; if (btn.textContent === "Verbinde …") btn.textContent = "Verbinden";
 });
