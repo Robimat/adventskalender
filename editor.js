@@ -188,8 +188,8 @@ function updateStatus() {
   const n = dirty.size;
   $("publishBtn").disabled = publishing || n === 0;
   $("status").innerHTML = publishing ? "Wird veröffentlicht …"
-    : n ? `<b>${n} ${n === 1 ? "Türchen" : "Türchen"} geändert.</b> Erst nach „Veröffentlichen“ sieht Marie das.`
-    : content.updated ? `Alles veröffentlicht · zuletzt ${new Date(content.updated).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : "Alles veröffentlicht";
+    : n ? `<b>${n} Türchen geändert</b>, noch nicht veröffentlicht`
+    : content.updated ? `Alles veröffentlicht, zuletzt ${new Date(content.updated).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : "Alles veröffentlicht";
 }
 window.addEventListener("beforeunload", e => { if (dirty.size || publishing) { e.preventDefault(); e.returnValue = ""; } });
 

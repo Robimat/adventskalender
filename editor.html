@@ -16,6 +16,8 @@
   background:rgba(28,13,52,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(201,167,255,.2)}
 .bar .grow{flex:1;min-width:0;font-size:14px;color:var(--muted)}
 .bar .grow b{color:var(--apricot)}
+.bar .btn{padding:9px 16px;font-size:15px;white-space:nowrap}
+@media (max-width:600px){.bar .grow{flex:1 1 100%}.bar .btn{flex:1}}
 .days{display:flex;flex-direction:column;gap:8px}
 .row{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);
   border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
@@ -104,6 +106,6 @@ a{color:var(--apricot)}
 
 <script src="crypto.js"></script>
 <script src="render.js"></script>
-<script src="editor.js?v=2"></script>
+<script src="editor.js?v=3"></script>
 </body>
 </html>
