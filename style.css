@@ -33,6 +33,7 @@ header{display:flex;flex-direction:column;gap:6px}
 .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--apricot);font-weight:600}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(40px, 11vw, 60px);line-height:.95;margin:0;text-wrap:balance;letter-spacing:-.02em}
 h1 em{font-style:normal;color:var(--orange)}
+h1.title{font-size:clamp(34px, 10vw, 56px)}
 .sub{color:var(--muted);margin:4px 0 0}
 .count{font-family:var(--display);font-weight:700;color:var(--lila-soft)}
 
