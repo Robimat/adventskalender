@@ -1,7 +1,7 @@
 (() => {
 const YEAR = 2026;
 const ORDER = [7,1,15,21,3,24,12,18,10,4,22,9,16,5,13,2,19,11,6,23,14,8,20,17];
-const SPAN = {24:"w2 h2 big",6:"h2",13:"h2",18:"w2",1:"w2",20:"h2",10:"w2"};
+const SPAN = {24:"w2 h2 big",6:"h2",13:"h2",18:"w2",1:"w2",10:"w2"};
 const NOPE = ["Nicht schummeln!","Netter Versuch!","Psst, noch nicht gucken.","Hier wird noch gebastelt.","Geduld, Schwesbert!","Neugierig, was?","Die Tür klemmt. Absichtlich.","Nix da!","Erwischt!","Der Wichtel sagt nein.","Zu früh, Freundinbert.","Hände weg vom Türchen!"];
 const CHEEKY = ["Frechbert!","Frechi McFrechensen!","Okay, jetzt reicht's aber.","Ich sag's dem Weihnachtsmann!","Die Tür bleibt zu. Für immer. Na gut, bis zum richtigen Tag."];
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
