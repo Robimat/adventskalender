@@ -26,7 +26,7 @@ const AdventRender = (() => {
           <div class="wave">${Array.from({ length: 28 }, (_, i) => `<i style="height:${20 + Math.abs(Math.sin(i * 1.7)) * 80}%"></i>`).join("")}</div></div>
           <span class="time">0:00</span>${note(c)}<audio data-media preload="auto"></audio></div>`;
       case "song": return `<div class="card"><div class="song"><div class="cover"></div><div><h3>${esc(c.title || "Ein Song für dich")}</h3>${c.artist ? `<p>${esc(c.artist)}</p>` : ""}</div></div>
-          ${c.url ? `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">Ab zu Spotify</a><p class="note">Klappt nur mit Netz, also vielleicht fürs Hotel-WLAN aufheben.</p>` : ""}${note(c)}</div>`;
+          ${c.url ? `<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">Ab zu Spotify</a>` : ""}${note(c)}</div>`;
       case "voucher": return `<div class="stack"><div class="voucher"><small>Gutschein</small><h3>${esc(c.title)}</h3>${c.text ? `<p>${esc(c.text)}</p>` : ""}
           <div class="code"><span>${esc(c.from || "Von Robin, mit Liebe")}</span><span>${esc(c.code || "")}</span></div></div>${note(c)}</div>`;
     }

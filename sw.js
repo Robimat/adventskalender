@@ -1,5 +1,5 @@
 // Service Worker: hält App und Inhalte offline bereit.
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL = `advent-shell-${VERSION}`, MEDIA = "advent-media-v1", DATA = "advent-data-v1";
 const FILES = ["./", "index.html", "style.css", "crypto.js", "render.js", "app.js", "manifest.webmanifest",
   "fonts/bricolage.woff2", "fonts/figtree.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
