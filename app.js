@@ -181,7 +181,7 @@ function build() {
 function refresh() {
   const t = todayIndex(), left = 24 - t;
   $("sub").innerHTML = t === 0 ? `Am 1. Dezember geht's los. Bis dahin: Finger weg!`
-    : t >= 24 ? `Heiligabend! Alles offen, alles deins.`
+    : t >= 24 ? `Heiligabend! Frohe Weihnachten, Schwesbert!`
     : left === 1 ? `Nur noch <span class="count">einmal</span> schlafen bis Heiligabend.`
     : `Noch <span class="count">${left}</span> Mal schlafen bis Heiligabend.`;
   document.querySelectorAll(".door").forEach(b => {
