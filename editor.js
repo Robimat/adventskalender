@@ -154,7 +154,7 @@ function summary(d) {
   switch (d.type) {
     case "quote": return { t: cut(d.text) || "Spruch ohne Text", s: cut(d.note) };
     case "photo": return { t: cut(d.caption) || "Foto", s: d.media ? fmtSize(d.size || 0) : "Noch kein Foto ausgewählt" };
-    case "video": return { t: cut(d.caption) || "Video", s: d.media ? fmtSize(d.size || 0) : "Noch kein Video ausgewählt" };
+    case "video": return { t: cut(d.caption) || "Video", s: d.media ? fmtSize(d.size || 0) : AdventRender.ytId(d.youtube) ? "YouTube-Link" : d.youtube ? "YouTube-Link nicht erkannt" : "Noch kein Video ausgewählt" };
     case "memo": return { t: cut(d.note) || "Sprachmemo", s: d.media ? fmtSize(d.size || 0) : "Noch nichts aufgenommen" };
     case "song": return { t: cut(d.title) || "Song", s: d.url ? cut(d.artist) || "Spotify-Link" : "Noch kein Link" };
     case "voucher": return { t: cut(d.title) || "Gutschein", s: cut(d.text) };
@@ -223,7 +223,7 @@ $("edClose").onclick = closeDay;
 const FIELDS = {
   quote: [["text", "Spruch oder Satz", "area"], ["note", "Kleiner Zusatz darunter (optional)", "line"]],
   photo: [["caption", "Bildunterschrift", "line"], ["note", "Text darunter (optional)", "area"]],
-  video: [["caption", "Text zum Video", "line"], ["note", "Noch mehr Text (optional)", "area"]],
+  video: [["youtube", "YouTube-Link (statt eigener Datei)", "url"], ["caption", "Text zum Video", "line"], ["note", "Noch mehr Text (optional)", "area"]],
   memo: [["note", "Text zur Sprachnachricht (optional)", "line"]],
   song: [["url", "Spotify-Link", "url"], ["title", "Titel", "line"], ["artist", "Interpret oder kleiner Satz", "line"], ["note", "Warum dieser Song? (optional)", "area"]],
   voucher: [["title", "Wofür ist der Gutschein?", "line"], ["text", "Details", "area"], ["code", "Rechts unten, z. B. „Gilt bis Silvester“", "line"], ["from", "Links unten (Standard: Von Robin, mit Liebe)", "line"], ["note", "Text unter dem Gutschein (optional)", "area"]]
@@ -241,7 +241,7 @@ function drawEditor() {
     </div>
     ${type ? `<div class="panel" id="fields">${(FIELDS[type] || []).map(([f, l, kind]) => `<label class="l">${l}${kind === "area"
       ? `<textarea class="field" data-f="${f}" id="f-${f}">${esc(d[f])}</textarea>`
-      : `<input class="field" data-f="${f}" id="f-${f}" ${kind === "url" ? 'type="url" inputmode="url" autocapitalize="none" placeholder="https://open.spotify.com/track/…"' : ""} value="${esc(d[f])}">`}</label>`).join("")}</div>` : `<p class="small">Wähle oben, was hinter diesem Türchen stecken soll.</p>`}
+      : `<input class="field" data-f="${f}" id="f-${f}" ${kind === "url" ? `type="url" inputmode="url" autocapitalize="none" placeholder="${f === "youtube" ? "https://youtu.be/…" : "https://open.spotify.com/track/…"}"` : ""} value="${esc(d[f])}">`}</label>`).join("")}</div>` : `<p class="small">Wähle oben, was hinter diesem Türchen stecken soll.</p>`}
     ${MEDIA_TYPES[type] ? `<div class="box" id="mediaBox">
       <div class="row2">
         <label class="btn">${d.media ? "Andere Datei wählen" : "Datei wählen"}<input type="file" id="fileIn" accept="${MEDIA_TYPES[type]}" hidden></label>
@@ -249,6 +249,8 @@ function drawEditor() {
       </div>
       <div class="rec" id="recState" hidden><span class="recdot"></span><span id="recTime">0:00</span><button class="btn" type="button" id="recStop">Stopp</button></div>
       <p class="small" id="mediaInfo">${d.media ? `Gespeichert: ${fmtSize(d.size || 0)}${pending.has(d.media) ? " (noch nicht veröffentlicht)" : ""}` : "Noch keine Datei."}</p>
+      ${d.media ? `<button class="btn ghost" type="button" id="rmMedia">Datei entfernen</button>` : ""}
+      ${type === "video" ? `<p class="small">Statt einer Datei kannst du oben auch einen YouTube-Link eintragen. Ist eine Datei gewählt, wird die Datei gezeigt. YouTube-Videos laufen nur mit Netz.</p>` : ""}
       ${type === "video" ? `<p class="small">Tipp für Live Photos: In der Fotos-App das Live Photo öffnen, Teilen, dann „Als Video sichern“. Das Video kannst du hier auswählen. Kurz halten, ideal unter 20 Sekunden.</p>` : ""}
       ${type === "photo" ? `<p class="small">Fotos werden automatisch verkleinert, damit sie wenig Platz brauchen.</p>` : ""}
     </div>` : ""}
@@ -274,6 +276,12 @@ function drawEditor() {
   }));
   const fi = $("fileIn"); if (fi) fi.onchange = () => fi.files[0] && takeFile(n, fi.files[0]);
   const rb = $("recBtn"); if (rb) rb.onclick = () => record(n);
+  const rm = $("rmMedia"); if (rm) rm.onclick = () => {
+    const dd = { ...(content.days[n] || {}) };
+    if (dd.media && pending.has(dd.media)) { URL.revokeObjectURL(pending.get(dd.media).url); pending.delete(dd.media); }
+    delete dd.media; delete dd.mime; delete dd.size;
+    setDay(n, dd); drawEditor();
+  };
   $("swapBtn").onclick = () => {
     const m = +$("swapSel").value, a = content.days[n], b = content.days[m];
     setDay(n, b ? { ...b } : null); setDay(m, a ? { ...a } : null);

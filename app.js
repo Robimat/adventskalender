@@ -262,6 +262,7 @@ async function openSheet(day, door) {
 function closeSheet() {
   const s = $("sheet"); if (!s.classList.contains("on")) return;
   $("scrim").classList.remove("on"); if (stopFx) { stopFx(); stopFx = null; }
+  $("sheetBody").querySelectorAll("iframe").forEach(f => f.remove()); // YouTube stoppen
   if (REDUCE || !fromDoor) { s.classList.remove("on"); return; }
   s.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: fromRect(fromDoor), opacity: 0 }],
     { duration: 320, easing: "cubic-bezier(.5,0,.75,0)" }).onfinish = () => s.classList.remove("on");

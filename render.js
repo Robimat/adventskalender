@@ -13,6 +13,12 @@ const AdventRender = (() => {
     none: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'
   };
   const icon = t => `<svg viewBox="0 0 24 24" fill="none" stroke="#ffbf7a" stroke-width="2">${ICON[t] || ICON.none}</svg>`;
+  // YouTube-ID aus allen üblichen Link-Formen (watch, youtu.be, shorts, embed)
+  const ytId = url => {
+    if (!url) return "";
+    const m = String(url).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+  };
   const note = c => c.note ? `<p class="note">${esc(c.note)}</p>` : "";
 
   function html(c) {
@@ -20,7 +26,14 @@ const AdventRender = (() => {
     switch (c.type) {
       case "quote": return `<div class="card"><p class="quote">${esc(c.text)}</p>${note(c)}</div>`;
       case "photo": return `<div class="stack"><div class="polaroid"><img data-media alt="${esc(c.caption || "Foto")}">${c.caption ? `<p>${esc(c.caption)}</p>` : ""}</div>${note(c)}</div>`;
-      case "video": return `<div class="stack"><div class="video"><video data-media playsinline loop muted autoplay preload="auto"></video><button class="mute" type="button">Ton an</button></div>${c.caption ? `<p class="note">${esc(c.caption)}</p>` : ""}${note(c)}</div>`;
+      case "video": {
+        const yt = !c.media && ytId(c.youtube);
+        const player = yt
+          ? `<div class="video yt"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="YouTube-Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+             <a class="btn ghost" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener">Auf YouTube öffnen</a>`
+          : `<div class="video"><video data-media playsinline loop muted autoplay preload="auto"></video><button class="mute" type="button">Ton an</button></div>`;
+        return `<div class="stack">${player}${c.caption ? `<p class="note">${esc(c.caption)}</p>` : ""}${note(c)}</div>`;
+      }
       case "memo": return `<div class="card"><div class="player"><button class="play" type="button" aria-label="Abspielen">
           <svg viewBox="0 0 24 24" fill="#1c0d34"><path d="M7 4l13 8-13 8z"/></svg></button>
           <div class="wave">${Array.from({ length: 28 }, (_, i) => `<i style="height:${20 + Math.abs(Math.sin(i * 1.7)) * 80}%"></i>`).join("")}</div></div>
@@ -66,5 +79,5 @@ const AdventRender = (() => {
     }
     return cleanup;
   }
-  return { TYPES, html, wire, icon, esc };
+  return { TYPES, html, wire, icon, esc, ytId };
 })();
